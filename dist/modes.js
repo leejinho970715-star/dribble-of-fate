@@ -264,7 +264,7 @@ const platformLayouts=[
   [[0,149,425],[222,102,380],[421,96,331],[616,100,287],[819,87,239],[1015,90,203],[1215,88,166],[1410,85,124],[1600,141,102]],
 ];
 const lavaFloor=478;
-const ventHalfWidth=16;
+const ventHalfWidth=19;
 function loadDribbleLevel(s,level){
   const pads=platformLayouts[level-1].map(([x,w,y])=>({x,w,y,baseX:x,baseY:y,dx:0,dy:0}));
   const vents=[];
@@ -279,15 +279,15 @@ function loadDribbleLevel(s,level){
 function animateDribble(s,dt){
   s.levelTime+=dt;
   for(let i=1;i<s.pads.length-1;i++){
-    const pad=s.pads[i],phase=s.levelTime*(1.35+s.level*.14)+i*.8;
-    const x=i%3===1||s.level>=4?pad.baseX+Math.sin(phase)*(8+s.level*3):pad.baseX;
-    const y=i%3!==1||s.level>=3?pad.baseY+Math.sin(phase*.84)*(9+s.level*3):pad.baseY;
+    const pad=s.pads[i],phase=s.levelTime*(1.7+s.level*.2)+i*.8;
+    const x=i%3===1||s.level>=4?pad.baseX+Math.sin(phase)*(12+s.level*4):pad.baseX;
+    const y=i%3!==1||s.level>=3?pad.baseY+Math.sin(phase*.84)*(13+s.level*4):pad.baseY;
     pad.dx=x-pad.x;pad.dy=y-pad.y;
     pad.x=x;pad.y=y;
   }
   for(const vent of s.vents){
-    const cycle=5.7-s.level*.33;
-    const start=.75,hold=.51+s.level*.085,rise=.38,fall=.38;
+    const cycle=4.6-s.level*.3;
+    const start=.55,hold=.65+s.level*.1,rise=.38,fall=.38;
     const age=(s.levelTime+vent.offset+cycle-.8)%cycle;
     vent.warning=age<start;
     if(age<start||age>=start+rise+hold+fall)vent.height=0;
@@ -333,7 +333,7 @@ function bounce(s,point,notice){
   if(s.ground===null&&!s.airJump)return;
   if(s.ground===null)s.airJump=false;
   s.ground=null;
-  s.vy=-390;
+  s.vy=-380;
   s.glow=.23;
   notice('','hedgehog');
 }
@@ -374,7 +374,7 @@ const dribble={
     const previous=s.y+s.r;
     const oldX=s.x;
     const carry=s.ground===null?0:s.pads[s.ground].dx;
-    s.x=clamp(s.x+carry+direction*247*dt,s.r,end.x+end.w+32);
+    s.x=clamp(s.x+carry+direction*265*dt,s.r,end.x+end.w+32);
     if(s.ground!==null){
       const pad=s.pads[s.ground];
       s.y=pad.y-s.r;
@@ -382,7 +382,7 @@ const dribble={
     }
     let landed=-1;
     if(s.ground===null){
-      s.vy+=800*dt;
+      s.vy+=840*dt;
       s.y+=s.vy*dt;
       if(s.y<s.r){s.y=s.r;s.vy=Math.max(0,s.vy);}
       for(const [i,pad] of s.pads.entries()){
