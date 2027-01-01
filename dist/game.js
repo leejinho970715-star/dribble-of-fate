@@ -1,5 +1,5 @@
 import { createAudio } from './audio.js?v=arena';
-import { modes } from './modes.js?v=arena';
+import { modes } from './modes.js?v=timeattack';
 
 const get = id => document.getElementById(id);
 const field = get('field');
