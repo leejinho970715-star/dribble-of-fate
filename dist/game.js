@@ -126,7 +126,7 @@ function command(action, point) {
 }
 
 get('instructions').textContent = game.help;
-const controlIcons = { left:'◀', right:'▶', zoom:'⊕', tag:'◎', bounce:'↑', jump:'↟', moveLeft:'◀', moveRight:'▶', boost:'↑', hint:'!', pause:'Ⅱ' };
+const controlIcons = { left:'◀', right:'▶', zoom:'⊕', tag:'◎', bounce:'↑', jump:'↟', moveLeft:'◀', moveRight:'▶',timeAttack:'⏱', boost:'↑', hint:'!', pause:'Ⅱ' };
 const controlButtons = [...game.controls, ['pause', '일시정지']].map(([action, name]) =>
   `<button data-action="${action}" type="button"><span aria-hidden="true">${controlIcons[action]}</span>${name}</button>`).join('');
 const controls = get('controls');
