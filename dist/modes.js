@@ -308,8 +308,8 @@ function drawVent(ctx,vent,time,reduced){
     ctx.save();
     ctx.globalAlpha=reduced?.9:.58+Math.sin(time*22)*.35;
     ctx.fillStyle='#ffdf4f';ctx.beginPath();ctx.ellipse(x,lavaFloor,ventHalfWidth+8,5,0,0,2*Math.PI);ctx.fill();
-    ctx.strokeStyle='#ffb22b';ctx.lineWidth=2;ctx.setLineDash([5,8]);ctx.beginPath();ctx.moveTo(x,vent.top);ctx.lineTo(x,lavaFloor-4);ctx.stroke();
-    ctx.setLineDash([]);ctx.fillStyle='#fff19a';ctx.font='bold 22px system-ui';ctx.textAlign='center';ctx.fillText('!',x,vent.top-7);
+    
+    ctx.fillStyle='#fff19a';ctx.font='bold 22px system-ui';ctx.textAlign='center';ctx.fillText('!',x,vent.top-7);
     ctx.restore();
   }
   if(height<1)return;
@@ -340,15 +340,15 @@ function bounce(s,point,notice){
 const dribble={
   portraitWidth:540,
   prop:'platform.png',
-  help:'좌우 방향키나 이동 버튼을 길게 눌러 공을 움직이세요. 스페이스바, 공 탭 또는 튕기기 버튼으로 점프합니다. 공중에서 한 번 더 튕길 수 있어요. 움직이는 발판의 타이밍을 맞추세요. 노란 경고 뒤에는 용암이 솟고, 닿으면 즉시 게임이 끝납니다. 마지막 깃발에 착지하면 다음 단계로 넘어갑니다.',
-  hint:'← → 이동 · SPACE 튕기기 · 공중에서 한 번 더',
+  help:'좌우 방향키나 이동 버튼을 길게 눌러 공을 움직이세요. 스페이스바, 공 탭 또는 튕기기 버튼으로 점프합니다. 공중에서 한 번 더 튕길 수 있어요. 움직이는 발판의 타이밍을 맞추세요. 노란 경고 뒤에는 용암이 솟고, 닿으면 즉시 게임이 끝납니다. 마지막 깃발에 착지하면 다음 단계로 넘어갑니다. 타임어택 버튼 또는 T 키를 누르면 제한 시간 안에 전 단계를 클리어하는 타임어택 모드가 1단계부터 시작됩니다. 다시 누르면 일반 모드로 돌아갑니다.',
+  hint:'← → 이동 · SPACE 튕기기 · 공중에서 한 번 더 · T 타임어택',
   touchHint:'좌우 이동 · 공 탭 또는 튕기기 · 노란 용암 경고 조심',
-  controls:[['moveLeft','왼쪽'],['bounce','튕기기'],['moveRight','오른쪽']],
-  keys:{ArrowLeft:'moveLeft',ArrowRight:'moveRight',KeyA:'moveLeft',KeyD:'moveRight',Space:'bounce',ArrowUp:'bounce'},
-  reset:()=>loadDribbleLevel({score:0,t:0,ended:false,won:false},1),
-  hud:s=>[['단계',s.level+' / 5'],['점수',s.score]],
+  controls:[['moveLeft','왼쪽'],['bounce','튕기기'],['moveRight','오른쪽'],['timeAttack','타임어택']],
+  keys:{ArrowLeft:'moveLeft',ArrowRight:'moveRight',KeyA:'moveLeft',KeyD:'moveRight',Space:'bounce',ArrowUp:'bounce',KeyT:'timeAttack'},
+  reset:()=>loadDribbleLevel({score:0,t:0,ended:false,won:false,timeAttack:false,timeLeft:0,timeLimit:0},1),
+  hud:s=>[['단계',s.level+' / '+platformLayouts.length],['점수',s.score],...(s.timeAttack?[['남은 시간',Math.max(0,Math.ceil(s.timeLeft))+'초']]:[])],
   input(s,action,point,notice){
-    if(action==='moveLeftUp')s.left=false;
+    if(action==='timeAttack'){s.timeAttack=!s.timeAttack;s.timeLimit=platformLayouts.length*30;s.timeLeft=s.timeAttack?s.timeLimit:0;s.score=0;s.stars=0;s.t=0;s.ended=false;s.won=false;loadDribbleLevel(s,1);notice(s.timeAttack?'타임어택 시작! '+s.timeLimit+'초 안에 전 스테이지를 클리어하세요.':'일반 모드로 돌아왔습니다.');return;}if(action==='moveLeftUp')s.left=false;
     if(action==='moveRightUp')s.right=false;
     if(s.transition)return;
     if(action==='moveLeft')s.left=true;
@@ -357,7 +357,7 @@ const dribble={
     if(action==='tap'||action==='bounce')bounce(s,action==='tap'?point:null,notice);
   },
   update(s,dt,notice){
-    s.t+=dt;s.glow=Math.max(0,s.glow-dt);
+    s.t+=dt;s.glow=Math.max(0,s.glow-dt);if(s.timeAttack&&!s.won){s.timeLeft-=dt;if(s.timeLeft<=0){s.timeLeft=0;s.ended=true;notice('시간 초과! 타임어택 실패 — 다시 도전해 보세요.');return;}}
     if(s.transition){
       s.transition=Math.max(0,s.transition-dt);
       if(!s.transition){
@@ -399,7 +399,7 @@ const dribble={
     if(landed>s.visited){s.score+=100;s.visited=landed;notice('+100','gold');}
     if(landed===s.pads.length-1){
       s.score+=500;
-      if(s.level===platformLayouts.length){s.won=true;s.ended=true;}
+      if(s.level===platformLayouts.length){if(s.timeAttack){s.score+=Math.ceil(s.timeLeft)*10;notice('타임어택 클리어! 남은 시간 보너스를 받았어요.','gold');}s.won=true;s.ended=true;}
       else{s.transition=.85;notice('다음 단계','gold');}
     }
   },
